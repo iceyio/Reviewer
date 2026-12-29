@@ -207,3 +207,7 @@ To exit the program, press `Ctrl + C`. Or, if you are prompted, type `exit` and 
 
 ## Contributing
 Contributions are welcome! Please submit a pull request or open an issue for discussion.
+
+## Selecting a chat model
+
+Gemini remains the default. Set LLM_PROVIDER=openai with OPENAI_API_KEY or LLM_PROVIDER=anthropic with ANTHROPIC_API_KEY. LLM_MODEL overrides the model name. Restart after changing providers. Documents are sent to the selected provider.
