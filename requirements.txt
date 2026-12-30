@@ -7,4 +7,6 @@ pyfiglet
 pytesseract
 pdf2image
 pillow
-google-generativeai
+
+langchain-openai
+langchain-anthropic

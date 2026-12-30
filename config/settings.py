@@ -1,6 +1,6 @@
 import os
 import pytesseract
-from google.generativeai.types.safety_types import HarmCategory, HarmBlockThreshold
+from langchain_google_genai import HarmCategory, HarmBlockThreshold
 
 # Model configuration
 GEMINI_MODEL_TEXT = "gemini-2.0-flash"  
@@ -49,7 +49,16 @@ def initialize_settings():
     if tesseract_cmd:
         pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
     
-    # Validate API keys
-    gemini_api_key = os.getenv("GEMINI_API_KEY")
-    if not gemini_api_key:
-        raise ValueError("Gemini API key is not set in the environment variables.")
+    provider_settings()
+
+def provider_settings():
+    """Validate only the selected provider before processing documents."""
+    provider = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
+    defaults = {"gemini": GEMINI_MODEL_TEXT, "openai": "gpt-4o-mini",
+                "anthropic": "claude-sonnet-4-6"}
+    if provider not in defaults:
+        raise ValueError("LLM_PROVIDER must be gemini, openai or anthropic")
+    key_name = provider.upper() + "_API_KEY"
+    if not os.getenv(key_name, "").strip():
+        raise ValueError(f"Set {key_name} for {provider}")
+    return provider, os.getenv("LLM_MODEL", "").strip() or defaults[provider]

@@ -4,7 +4,7 @@ from langchain_core.prompts import PromptTemplate
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from config.settings import (
-    GEMINI_MODEL_TEXT,
+    provider_settings,
     GEMINI_TEMPERATURE,
     GEMINI_MAX_OUTPUT_TOKENS,
     GEMINI_SAFETY_SETTINGS,
@@ -19,14 +19,22 @@ def initialize_model():
     """Initialize the LLM model."""
     global model
     if model is None:
-        gemini_api_key = os.getenv("GEMINI_API_KEY")
-        model = ChatGoogleGenerativeAI(
-            model=GEMINI_MODEL_TEXT,
-            google_api_key=gemini_api_key,
-            temperature=GEMINI_TEMPERATURE,
-            max_output_tokens=GEMINI_MAX_OUTPUT_TOKENS,
-            safety_settings=GEMINI_SAFETY_SETTINGS
-        )
+        provider, name = provider_settings()
+        if provider == "gemini":
+            model = ChatGoogleGenerativeAI(
+                model=name, google_api_key=os.environ["GEMINI_API_KEY"],
+                temperature=GEMINI_TEMPERATURE,
+                max_output_tokens=GEMINI_MAX_OUTPUT_TOKENS,
+                safety_settings=GEMINI_SAFETY_SETTINGS,
+            )
+        elif provider == "openai":
+            from langchain_openai import ChatOpenAI
+            model = ChatOpenAI(model=name, temperature=GEMINI_TEMPERATURE,
+                               max_tokens=GEMINI_MAX_OUTPUT_TOKENS)
+        else:
+            from langchain_anthropic import ChatAnthropic
+            model = ChatAnthropic(model=name, temperature=GEMINI_TEMPERATURE,
+                                  max_tokens=GEMINI_MAX_OUTPUT_TOKENS)
     return model
 
 def summarize_text_to_bullets(text):
